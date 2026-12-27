@@ -104,9 +104,9 @@ func (b *Balancer) handleSocks5(c net.Conn) {
 	}
 	port := int(binary.BigEndian.Uint16(p[:]))
 
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithTimeout(context.Background(), dialBudget)
 	defer cancel()
-	up, sl, fam, err := b.DialTCP(ctx, host, port)
+	up, sl, fam, err := b.dialTarget(ctx, host, port)
 	if err != nil {
 		rep := byte(repFailure)
 		var de *dialError
@@ -118,5 +118,5 @@ func (b *Balancer) handleSocks5(c net.Conn) {
 	}
 	c.SetDeadline(time.Time{})
 	socksReply(c, repOK)
-	Relay(c, up, sl, fam, b.S)
+	b.relay(c, up, sl, fam)
 }

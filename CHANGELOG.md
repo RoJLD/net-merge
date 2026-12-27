@@ -3,6 +3,13 @@
 What changed in each release. Each version's section becomes its GitHub release notes, so add the
 entry here before pushing a version tag.
 
+## [Unreleased]
+
+### Fixed
+- `net-merge socks` reaches the local network and private networks such as Tailscale again: it used to
+  force those connections out of an internet link too. A host name with several addresses now tries
+  each of them, IPv6 included.
+
 ## [0.4.7] - 2026-12-22
 
 ### Added
