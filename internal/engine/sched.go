@@ -628,6 +628,20 @@ func (s *Scheduler) V6CoversAll() bool {
 	return any6
 }
 
+// usable reports whether new traffic of this family may still go to sl.
+func (s *Scheduler) usable(sl *Slot, f Family) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return sl.present && sl.ip(f) != nil && sl.state[f] != stateDown && !s.now().Before(sl.downUntil[f])
+}
+
+// hold counts a flow on a link that was chosen without Acquire. The caller must ReleaseFor it.
+func (s *Scheduler) hold(sl *Slot, f Family) {
+	sl.active.Add(1)
+	sl.actF[f].Add(1)
+	sl.total.Add(1)
+}
+
 func (s *Scheduler) ReleaseFor(sl *Slot, f Family) {
 	sl.active.Add(-1)
 	sl.actF[f].Add(-1)

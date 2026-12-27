@@ -6,6 +6,8 @@ entry here before pushing a version tag.
 ## [Unreleased]
 
 ### Added
+- `net-merge socks` carries UDP too (SOCKS5 UDP ASSOCIATE): each peer stays on one link, and the peers
+  spread over all of them.
 - `net-merge socks` also answers as an HTTP proxy on the same port, for programs that only know
   `HTTPS_PROXY`. It warns when it listens beyond this computer.
 

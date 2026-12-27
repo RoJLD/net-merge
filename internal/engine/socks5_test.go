@@ -207,14 +207,14 @@ func TestIPv6Destination(t *testing.T) {
 	}
 }
 
-func TestUDPAssociateRefusedCleanly(t *testing.T) {
+func TestBindRefusedCleanly(t *testing.T) {
 	_, proxy := startProxy(t, []nics.Nic{nic("a", "127.0.0.2", 1)})
 	c, _ := net.Dial("tcp4", proxy)
 	defer c.Close()
 	c.SetDeadline(time.Now().Add(3 * time.Second))
 	c.Write([]byte{5, 1, 0})
 	io.ReadFull(c, make([]byte, 2))
-	c.Write([]byte{5, 3, 0, 1, 0, 0, 0, 0, 0, 0})
+	c.Write([]byte{5, 2, 0, 1, 0, 0, 0, 0, 0, 0})
 	resp := make([]byte, 10)
 	if _, err := io.ReadFull(c, resp); err != nil || resp[1] != repCmdUnsupported {
 		t.Fatalf("want rep=7, got %v err=%v", resp, err)
@@ -240,7 +240,7 @@ func TestRefusedRequestEndsWithoutReset(t *testing.T) {
 		c.SetDeadline(time.Now().Add(3 * time.Second))
 		c.Write([]byte{5, 1, 0})
 		io.ReadFull(c, make([]byte, 2))
-		c.Write([]byte{5, 3, 0, 1}) // UDP ASSOCIATE, IPv4; address and port follow the refusal
+		c.Write([]byte{5, 2, 0, 1}) // BIND, IPv4; address and port follow the refusal
 		resp := make([]byte, 10)
 		if _, err := io.ReadFull(c, resp); err != nil || resp[1] != repCmdUnsupported {
 			t.Fatalf("want rep=7, got %v err=%v", resp, err)
@@ -302,7 +302,7 @@ func TestUnsupportedSocksCommandDoesNotWaitForDestination(t *testing.T) {
 	if _, err := io.ReadFull(c, make([]byte, 2)); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.Write([]byte{5, 3, 0, 1}); err != nil {
+	if _, err := c.Write([]byte{5, 2, 0, 1}); err != nil {
 		t.Fatal(err)
 	}
 	reply := make([]byte, 10)
