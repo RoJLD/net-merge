@@ -35,7 +35,7 @@ const usage = `net-merge: use all your network adapters at once.
   net-merge update-check on|off   the tray asks GitHub for a newer version (on by default)
   net-merge internet-check <check|DNS servers>   how a connection is tested for internet, for networks
                        that block 1.1.1.1 and 8.8.8.8 (run it alone for the choices)
-  net-merge socks      plain SOCKS5 proxy on 127.0.0.1:1080 (no admin, per-app)
+  net-merge socks      SOCKS5 and HTTP proxy on 127.0.0.1:1080 (no admin, per-app)
   net-merge list       show detected adapters
   net-merge autostart on|off|status   start the tray at sign-in (Windows: no UAC prompt)
   net-merge cleanup    remove leftover routes after a crash (admin/root)
@@ -413,7 +413,10 @@ func cmdSocks(args []string) {
 	if err != nil {
 		die(err)
 	}
-	logx.Printf("net-merge SOCKS5 listening on %s\n", *listen)
+	logx.Printf("net-merge SOCKS5 and HTTP proxy listening on %s\n", ln.Addr())
+	if a, ok := ln.Addr().(*net.TCPAddr); ok && !a.IP.IsLoopback() {
+		logx.Printf("  warning: anyone who can reach %s can use your connections and your private networks through it\n", ln.Addr())
+	}
 	die(engine.ServeSocks5(ln, bal))
 }
 

@@ -10,16 +10,6 @@ import (
 	"time"
 )
 
-func ServeSocks5(ln net.Listener, b *Balancer) error {
-	for {
-		c, err := ln.Accept()
-		if err != nil {
-			return err
-		}
-		go b.handleSocks5(c)
-	}
-}
-
 func socksReply(c net.Conn, rep byte) {
 	c.Write([]byte{0x05, rep, 0x00, 0x01, 0, 0, 0, 0, 0, 0})
 }

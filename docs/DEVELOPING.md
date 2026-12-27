@@ -11,7 +11,7 @@ net-merge status | list   live numbers / which adapters are used and why
 net-merge autostart on|off|status
 net-merge tray            tray app (asks for admin once)
 net-merge run             system-wide in a console window
-net-merge socks           plain SOCKS5 proxy on 127.0.0.1:1080 (no admin, per-app)
+net-merge socks           SOCKS5 and HTTP proxy on 127.0.0.1:1080 (no admin, per-app)
 net-merge cleanup         remove leftover routes after a crash
 net-merge install         macOS only: sudo net-merge install, lets the tray start without a password
 net-merge version
@@ -115,7 +115,7 @@ Releases are built by GitHub Actions when a `vX.Y.Z` tag is pushed (`.github/wor
 Add the version's section to `CHANGELOG.md` first: it becomes the release notes, and the release fails
 without it (`scripts\release-notes.ps1 -Version X.Y.Z` previews them).
 Layout: `cmd/net-merge` is the command line; `internal/engine` the scheduler, balancer, probes and
-SOCKS5 front-end; `internal/nics` adapter discovery, counters and egress pinning; `internal/tun` the
+proxy front-end (SOCKS5 and HTTP); `internal/nics` adapter discovery, counters and egress pinning; `internal/tun` the
 system-wide front-end; `internal/tray` the tray icon; `internal/platform` privileges, single instance
 and autostart. OS-specific code lives in `_windows.go` / `_linux.go` / `_darwin.go` files next to the shared code. The
 Nix package and NixOS module are in `nix/`; after changing Go dependencies, update `vendorHash` in
