@@ -36,6 +36,7 @@ const usage = `net-merge: use all your network adapters at once.
   net-merge internet-check <check|DNS servers>   how a connection is tested for internet, for networks
                        that block 1.1.1.1 and 8.8.8.8 (run it alone for the choices)
   net-merge socks      SOCKS5 (TCP and UDP) and HTTP proxy on 127.0.0.1:1080 (no admin, per-app)
+  net-merge get [-o file] [-sha256 sum] <url>   download one file over every adapter at once (no admin)
   net-merge list       show detected adapters
   net-merge autostart on|off|status   start the tray at sign-in (Windows: no UAC prompt)
   net-merge cleanup    remove leftover routes after a crash (admin/root)
@@ -357,6 +358,8 @@ func main() {
 		cmdUpdateCheck(args)
 	case "socks":
 		cmdSocks(args)
+	case "get":
+		cmdGet(args)
 	case "list":
 		cmdList(args)
 	case "cleanup":

@@ -6,6 +6,8 @@ entry here before pushing a version tag.
 ## [Unreleased]
 
 ### Added
+- `net-merge get <url>` downloads one file over every adapter at once, goes on after a stop and can
+  check a SHA-256.
 - `net-merge socks` carries UDP too (SOCKS5 UDP ASSOCIATE): each peer stays on one link, and the peers
   spread over all of them.
 - `net-merge socks` also answers as an HTTP proxy on the same port, for programs that only know

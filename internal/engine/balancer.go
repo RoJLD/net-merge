@@ -149,13 +149,7 @@ func (b *Balancer) DialTCP(ctx context.Context, host string, port int) (net.Conn
 			return nil, nil, f, &dialError{rep: rep, err: lastErr}
 		}
 		tried[sl.key] = struct{}{}
-		d := net.Dialer{
-			LocalAddr: &net.TCPAddr{IP: sl.ip(f)},              // binding the source IP pins the flow to this NIC
-			Control:   nics.ForceEgress(sl.Index(), f == Fam6), // and this forces egress even if the TUN's routes match
-			Timeout:   b.ConnectTimeout,
-			KeepAlive: b.S.keepAlive(sl),
-		}
-		conn, err := d.DialContext(ctx, network, net.JoinHostPort(host, strconv.Itoa(port)))
+		conn, err := b.dialOn(ctx, sl, f, network, net.JoinHostPort(host, strconv.Itoa(port)))
 		if err == nil {
 			return conn, sl, f, nil
 		}
@@ -171,6 +165,17 @@ func (b *Balancer) DialTCP(ctx context.Context, host string, port int) (net.Conn
 			return nil, nil, f, &dialError{rep: rep, err: err}
 		}
 	}
+}
+
+// dialOn opens a connection that can only leave through sl.
+func (b *Balancer) dialOn(ctx context.Context, sl *Slot, f Family, network, addr string) (net.Conn, error) {
+	d := net.Dialer{
+		LocalAddr: &net.TCPAddr{IP: sl.ip(f)},              // binding the source IP pins the flow to this NIC
+		Control:   nics.ForceEgress(sl.Index(), f == Fam6), // and this forces egress even if the TUN's routes match
+		Timeout:   b.ConnectTimeout,
+		KeepAlive: b.S.keepAlive(sl),
+	}
+	return d.DialContext(ctx, network, addr)
 }
 
 type dialError struct {
