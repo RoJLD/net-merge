@@ -51,7 +51,7 @@ func (b *Balancer) handleSocks5(c net.Conn) {
 		c.Close()
 		return
 	}
-	if req[1] != 0x01 { // CONNECT only; UDP ASSOCIATE comes with the TUN front-end
+	if req[1] != 0x01 && req[1] != 0x03 { // CONNECT and UDP ASSOCIATE
 		socksRefuse(c, repCmdUnsupported)
 		return
 	}
@@ -93,6 +93,11 @@ func (b *Balancer) handleSocks5(c net.Conn) {
 		return
 	}
 	port := int(binary.BigEndian.Uint16(p[:]))
+
+	if req[1] == 0x03 { // the address is where the client says it will send from; its real one is checked instead
+		b.serveUDP(c)
+		return
+	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), dialBudget)
 	defer cancel()

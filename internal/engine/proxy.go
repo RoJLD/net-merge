@@ -13,7 +13,8 @@ import (
 )
 
 // ServeSocks5 serves the local proxy: SOCKS5 and HTTP on the same port, told apart by the first
-// byte. HTTP suits what only knows HTTPS_PROXY, such as curl, pip, git or aria2.
+// byte. SOCKS5 suits torrent clients (TCP and UDP); HTTP suits what only knows HTTPS_PROXY, such as
+// curl, pip, git or aria2.
 func ServeSocks5(ln net.Listener, b *Balancer) error {
 	web := &connQueue{addr: ln.Addr(), ch: make(chan net.Conn), done: make(chan struct{})}
 	defer web.Close()

@@ -387,7 +387,7 @@ on your other connection when it is at least as fast; see [Use it](#use-it).
    `net-merge autostart on`). On a Mac this needs `sudo net-merge install` once.
 
 **Only some apps.** `net-merge socks` starts a proxy on `127.0.0.1:1080`, without admin rights. Point an app at
-it as SOCKS5 or as HTTP (`HTTPS_PROXY=http://127.0.0.1:1080`, for curl, pip,
+it as SOCKS5 (TCP and UDP, for torrent clients) or as HTTP (`HTTPS_PROXY=http://127.0.0.1:1080`, for curl, pip,
 git or aria2). Your local network and private networks such as Tailscale stay reachable through it.
 
 Tips:

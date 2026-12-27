@@ -11,7 +11,7 @@ net-merge status | list   live numbers / which adapters are used and why
 net-merge autostart on|off|status
 net-merge tray            tray app (asks for admin once)
 net-merge run             system-wide in a console window
-net-merge socks           SOCKS5 and HTTP proxy on 127.0.0.1:1080 (no admin, per-app)
+net-merge socks           SOCKS5 (TCP and UDP) and HTTP proxy on 127.0.0.1:1080 (no admin, per-app)
 net-merge cleanup         remove leftover routes after a crash
 net-merge install         macOS only: sudo net-merge install, lets the tray start without a password
 net-merge version

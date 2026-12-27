@@ -202,10 +202,6 @@ func (c *slotPacketConn) WriteTo(p []byte, a net.Addr) (int, error) {
 // of that flow leaves the same way). UDP flows are short and numerous (DNS), so they don't hold
 // a balancing slot: the pick still spreads them via the scheduler's tie-breaking.
 func (b *Balancer) ListenUDP(ctx context.Context, f Family, appPort uint16) (net.PacketConn, error) {
-	network := "udp4"
-	if f == Fam6 {
-		network = "udp6"
-	}
 	tried := map[string]struct{}{}
 	lastErr := errors.New("no usable network adapter")
 	for {
@@ -214,18 +210,31 @@ func (b *Balancer) ListenUDP(ctx context.Context, f Family, appPort uint16) (net
 			return nil, lastErr
 		}
 		tried[sl.key] = struct{}{}
-		lc := net.ListenConfig{Control: nics.ForceEgress(sl.Index(), f == Fam6)}
-		pc, err := lc.ListenPacket(ctx, network, net.JoinHostPort(sl.ip(f).String(), "0"))
+		pc, err := b.listenOn(ctx, sl, f, appPort)
 		b.S.ReleaseFor(sl, f)
 		if err != nil {
-			if classify(err).linkDown {
-				b.S.Fail(sl, f, b.FailCooldown)
-			}
 			lastErr = err
 			continue
 		}
-		return &slotPacketConn{PacketConn: pc, sl: sl, fam: f, s: b.S, udp: b.S.trackUDP(sl, f, appPort)}, nil
+		return pc, nil
 	}
+}
+
+// listenOn opens a UDP socket that can only leave through sl.
+func (b *Balancer) listenOn(ctx context.Context, sl *Slot, f Family, appPort uint16) (net.PacketConn, error) {
+	network := "udp4"
+	if f == Fam6 {
+		network = "udp6"
+	}
+	lc := net.ListenConfig{Control: nics.ForceEgress(sl.Index(), f == Fam6)}
+	pc, err := lc.ListenPacket(ctx, network, net.JoinHostPort(sl.ip(f).String(), "0"))
+	if err != nil {
+		if classify(err).linkDown {
+			b.S.Fail(sl, f, b.FailCooldown)
+		}
+		return nil, err
+	}
+	return &slotPacketConn{PacketConn: pc, sl: sl, fam: f, s: b.S, udp: b.S.trackUDP(sl, f, appPort)}, nil
 }
 
 func (c *slotPacketConn) Close() error {
