@@ -5,6 +5,10 @@ entry here before pushing a version tag.
 
 ## [Unreleased]
 
+### Added
+- `net-merge socks` also answers as an HTTP proxy on the same port, for programs that only know
+  `HTTPS_PROXY`. It warns when it listens beyond this computer.
+
 ### Fixed
 - `net-merge socks` reaches the local network and private networks such as Tailscale again: it used to
   force those connections out of an internet link too. A host name with several addresses now tries
