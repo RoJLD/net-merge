@@ -386,6 +386,11 @@ on your other connection when it is at least as fast; see [Use it](#use-it).
 8. To start it at sign-in: tick *Start at Sign-In* in the menu (or the box in the Windows installer, or run
    `net-merge autostart on`). On a Mac this needs `sudo net-merge install` once.
 
+**One big file, faster.** `net-merge get <url>` downloads one file over every connection at once: it asks the
+server for the file in pieces. No admin rights, no installation, and the same command goes on after a stop.
+Add `-sha256 <sum>` to check the file, `-o <file or folder>` to choose where it goes, `-include "Wi-Fi,Ethernet"` to
+choose the connections. If the server can't send pieces, one connection does it all and net-merge says so.
+
 **Only some apps.** `net-merge socks` starts a proxy on `127.0.0.1:1080`, without admin rights. Point an app at
 it as SOCKS5 (TCP and UDP, for torrent clients) or as HTTP (`HTTPS_PROXY=http://127.0.0.1:1080`, for curl, pip,
 git or aria2). Your local network and private networks such as Tailscale stay reachable through it.

@@ -12,6 +12,7 @@ net-merge autostart on|off|status
 net-merge tray            tray app (asks for admin once)
 net-merge run             system-wide in a console window
 net-merge socks           SOCKS5 (TCP and UDP) and HTTP proxy on 127.0.0.1:1080 (no admin, per-app)
+net-merge get <url>       one file over every adapter at once (no admin)
 net-merge cleanup         remove leftover routes after a crash
 net-merge install         macOS only: sudo net-merge install, lets the tray start without a password
 net-merge version
@@ -92,6 +93,12 @@ The app's connection ends inside the userland stack. net-merge then opens a seco
   (UDP gets ICMP unreachable), apps fall back to IPv4 instantly, and IPv4 spreads over all adapters.
   Cost: IPv6-only hosts are unreachable while the adapters differ (untick the tray box or use `-ipv6 on`).
 
+- `net-merge get` (`internal/fetch`) asks the server for one file in pieces (HTTP Range). Four connections per
+  link pull pieces from one queue, so a faster link takes more without any speed setting. At the end an idle
+  connection takes half of the piece that would end last. Every piece must show the same size, ETag and date, or
+  the download stops: a mixed file is worse than none. What is left is saved next to the file, so the same
+  command goes on after a stop. Not covered: servers without ranges (one link does it all) and pages behind a login.
+
 ## Build
 
 Needs Go (see `go.mod`) and, for the Windows installer, [Inno Setup 6](https://jrsoftware.org/isinfo.php).
@@ -115,7 +122,7 @@ Releases are built by GitHub Actions when a `vX.Y.Z` tag is pushed (`.github/wor
 Add the version's section to `CHANGELOG.md` first: it becomes the release notes, and the release fails
 without it (`scripts\release-notes.ps1 -Version X.Y.Z` previews them).
 Layout: `cmd/net-merge` is the command line; `internal/engine` the scheduler, balancer, probes and
-proxy front-end (SOCKS5 and HTTP); `internal/nics` adapter discovery, counters and egress pinning; `internal/tun` the
+proxy front-end (SOCKS5 and HTTP); `internal/fetch` one file over several links; `internal/nics` adapter discovery, counters and egress pinning; `internal/tun` the
 system-wide front-end; `internal/tray` the tray icon; `internal/platform` privileges, single instance
 and autostart. OS-specific code lives in `_windows.go` / `_linux.go` / `_darwin.go` files next to the shared code. The
 Nix package and NixOS module are in `nix/`; after changing Go dependencies, update `vendorHash` in
